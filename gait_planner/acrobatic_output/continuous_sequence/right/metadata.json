@@ -1,0 +1,31 @@
+{
+  "motion": "continuous_sequence",
+  "support": "right",
+  "source": "sequence",
+  "parameters": {
+    "order": [
+      "lateral_leg_raise",
+      "forward_knee_raise",
+      "backward_leg_curl"
+    ],
+    "transition_s": 5.0,
+    "clearance_m": 0.07,
+    "source_hashes": {
+      "lateral_leg_raise": "4f850f4f86273a278c94cda11bcd2a0fd0a346b1a841d8ab8e95ba2fc0155ad5",
+      "forward_knee_raise": "abbfc4da74cb4bb2ad2c26d8db09e2d02da7ed7df9413403cc49cffb8c4d9ddf",
+      "backward_leg_curl": "891550048f0bd9772f532f0a650d00273791519d5c6fd22a4ff23b68f33b6d9f"
+    }
+  },
+  "checks": {
+    "samples": 7801,
+    "duration_s": 39.0,
+    "max_velocity_ratio": 0.9450874962466266,
+    "min_nominal_margin_m": 0.05499998314263645
+  },
+  "model_at_save": {
+    "urdf_sha256": "451b0032a9d9c0a0418948aa5ede7b0f1b2328cc19d3496b67b86a3e2becd5fc",
+    "sole_config_sha256": "83a0288890b595a5a303f6e965a107b608df0626a9bffbf604dd326396320b5d"
+  },
+  "trajectory_sha256": "256dc5dccccf7165a043d59865347630513309ccbec1a8f89651a324c5f267a1",
+  "note": "Offline checks only. Simulation use; not certified dynamically. Adopted inputs are operator-labelled."
+}

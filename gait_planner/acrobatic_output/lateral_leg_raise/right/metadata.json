@@ -1,0 +1,47 @@
+{
+  "motion": "lateral_leg_raise",
+  "support": "right",
+  "source": "generated",
+  "parameters": {
+    "motion": "lateral_leg_raise",
+    "support": "right",
+    "pose": {
+      "swing_roll_relax": 0.6,
+      "height": 0.06,
+      "lateral": 0.06,
+      "arm": 0.3,
+      "opposite_arm": 0.15,
+      "torso_roll": 0.1
+    },
+    "timing": {
+      "prepare": 3.0,
+      "shift": 2.0,
+      "settle": 0.5,
+      "lift": 1.5,
+      "pose": 4.0,
+      "hold": 1.0
+    },
+    "balance": {
+      "com_offset": 0.03,
+      "drop": 0.035,
+      "initial_lift": 0.015,
+      "ankle_height": 0.06,
+      "margin": 0.015
+    },
+    "sampling": {
+      "hz": 200
+    }
+  },
+  "checks": {
+    "samples": 4601,
+    "duration_s": 23.0,
+    "max_velocity_ratio": 0.7875724113896044,
+    "min_nominal_margin_m": 0.05499998314260064
+  },
+  "model_at_save": {
+    "urdf_sha256": "451b0032a9d9c0a0418948aa5ede7b0f1b2328cc19d3496b67b86a3e2becd5fc",
+    "sole_config_sha256": "83a0288890b595a5a303f6e965a107b608df0626a9bffbf604dd326396320b5d"
+  },
+  "trajectory_sha256": "4f850f4f86273a278c94cda11bcd2a0fd0a346b1a841d8ab8e95ba2fc0155ad5",
+  "note": "Offline checks only. Simulation use; not certified dynamically. Adopted inputs are operator-labelled."
+}

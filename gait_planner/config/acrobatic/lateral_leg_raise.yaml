@@ -1,0 +1,26 @@
+# Distances: m; angles: rad; durations: s.
+# Edit parameters, then run plan explicitly. Execute never reads this YAML.
+motion: lateral_leg_raise
+support: right
+pose:
+  swing_roll_relax: 0.6
+  height: 0.06
+  lateral: 0.06
+  arm: 0.3
+  opposite_arm: 0.15
+  torso_roll: 0.10
+timing:
+  prepare: 3.0
+  shift: 2.0
+  settle: 0.5
+  lift: 1.5
+  pose: 4.0
+  hold: 1.0
+balance:
+  com_offset: 0.03
+  drop: 0.035
+  initial_lift: 0.015
+  ankle_height: 0.06
+  margin: 0.015
+sampling:
+  hz: 200

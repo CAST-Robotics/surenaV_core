@@ -68,6 +68,8 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>message_runtime</exec_depend> 
 
+  <depend>sensor_msgs</depend>
+  <depend>urdf</depend>
   <depend>hand_planner</depend>
   <depend>gait_planner</depend>
   <depend>yaml-cpp</depend>

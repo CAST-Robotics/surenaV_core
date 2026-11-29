@@ -1,0 +1,24 @@
+# Distances: m; angles: rad; durations: s.
+# Edit parameters, then run plan explicitly. Execute never reads this YAML.
+motion: forward_knee_raise
+support: right
+pose:
+  forward: 0.18
+  height: 0.08
+  torso_pitch: 0.12
+  arm_back: 0.15
+timing:
+  prepare: 2.5
+  shift: 2.0
+  settle: 0.5
+  lift: 1.5
+  pose: 4.0
+  hold: 3.0
+balance:
+  com_offset: 0.03
+  drop: 0.035
+  initial_lift: 0.015
+  ankle_height: 0.06
+  margin: 0.015
+sampling:
+  hz: 200

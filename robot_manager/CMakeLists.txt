@@ -11,6 +11,8 @@ find_package(catkin REQUIRED COMPONENTS
   roscpp
   rospy
   std_msgs
+  sensor_msgs
+  urdf
   message_generation
   gait_planner
   hand_planner
@@ -61,6 +63,8 @@ find_package(yaml-cpp REQUIRED)
    FILES
    ExecuteScenario.srv
    JointCommand.srv
+   PlayJointTrajectory.srv
+   AcrobaticMotion.srv
  )
 
 ## Generate added messages and services with any dependencies listed here
@@ -71,7 +75,7 @@ generate_messages(
 
 catkin_package(
  INCLUDE_DIRS include
- CATKIN_DEPENDS roscpp rospy std_msgs message_runtime
+ CATKIN_DEPENDS roscpp rospy std_msgs sensor_msgs urdf message_runtime
  DEPENDS Eigen3
 )
 
@@ -88,6 +92,6 @@ include_directories(
   ${YAML_CPP_INCLUDE_DIRS}
 )
 
-add_executable(robot_manager_node src/RobotManager.cpp)
+add_executable(robot_manager_node src/RobotManager.cpp src/OfflineTrajectory.cpp)
 add_dependencies(robot_manager_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(robot_manager_node ${catkin_LIBRARIES} ${YAML_CPP_LIBRARIES})

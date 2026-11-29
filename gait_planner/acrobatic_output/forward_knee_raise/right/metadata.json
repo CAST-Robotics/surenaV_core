@@ -1,0 +1,45 @@
+{
+  "motion": "forward_knee_raise",
+  "support": "right",
+  "source": "generated",
+  "parameters": {
+    "motion": "forward_knee_raise",
+    "support": "right",
+    "pose": {
+      "forward": 0.18,
+      "height": 0.08,
+      "torso_pitch": 0.12,
+      "arm_back": 0.15
+    },
+    "timing": {
+      "prepare": 2.5,
+      "shift": 2.0,
+      "settle": 0.5,
+      "lift": 1.5,
+      "pose": 4.0,
+      "hold": 3.0
+    },
+    "balance": {
+      "com_offset": 0.03,
+      "drop": 0.035,
+      "initial_lift": 0.015,
+      "ankle_height": 0.06,
+      "margin": 0.015
+    },
+    "sampling": {
+      "hz": 200
+    }
+  },
+  "checks": {
+    "samples": 4801,
+    "duration_s": 24.0,
+    "max_velocity_ratio": 0.9450874962472982,
+    "min_nominal_margin_m": 0.05499999999996395
+  },
+  "model_at_save": {
+    "urdf_sha256": "451b0032a9d9c0a0418948aa5ede7b0f1b2328cc19d3496b67b86a3e2becd5fc",
+    "sole_config_sha256": "83a0288890b595a5a303f6e965a107b608df0626a9bffbf604dd326396320b5d"
+  },
+  "trajectory_sha256": "abbfc4da74cb4bb2ad2c26d8db09e2d02da7ed7df9413403cc49cffb8c4d9ddf",
+  "note": "Offline checks only. Simulation use; not certified dynamically. Adopted inputs are operator-labelled."
+}

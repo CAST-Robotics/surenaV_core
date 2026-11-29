@@ -3,7 +3,7 @@
 // --- CONSTRUCTOR ---
 RobotManager::RobotManager(ros::NodeHandle *n) : 
     nh_(n),
-    simulation(false)
+    simulation(true)
 {
     hand_manager_ = std::make_unique<HandManager>(nh_);
     gait_manager_ = std::make_unique<GaitManager>(nh_);
@@ -16,6 +16,7 @@ RobotManager::RobotManager(ros::NodeHandle *n) :
     combined_gazebo_pub_      = nh_->advertise<std_msgs::Float64MultiArray>("/joint_angles_gazebo", 100);
     publish_trigger_sub_      = nh_->subscribe("robot_manager/publish_trigger", 1, &RobotManager::publishTriggerCallback, this);
     joint_command_service_    = nh_->advertiseService("joint_command", &RobotManager::jointCommandCallback, this);
+    play_trajectory_service_ = nh_->advertiseService("/play_joint_trajectory", &RobotManager::playJointTrajectoryCallback, this);
 }
 
 // --- YAML FILE LOADER ---
@@ -418,6 +419,8 @@ void RobotManager::publishTriggerCallback(const std_msgs::Empty::ConstPtr& msg) 
 }
 
 void RobotManager::publishCombinedMotorCommands() {
+    std::unique_lock<std::mutex> lock(command_mutex_, std::try_to_lock);
+    if (!lock.owns_lock()) return; // Offline replay owns the publisher (or another command is active).
     // Get commands from GaitManager (lower body)
     const double* gait_motor_commands = gait_manager_->getGaitMotorCommands();
     const double* gait_gazebo_commands = gait_manager_->getGaitGazeboCommands();

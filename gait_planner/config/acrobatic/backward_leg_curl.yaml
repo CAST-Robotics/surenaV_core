@@ -1,0 +1,29 @@
+# Distances: m; angles: rad; durations: s.
+# Edit parameters, then run plan explicitly. Execute never reads this YAML.
+motion: backward_leg_curl
+support: right
+pose:
+  backward: 0.14
+  height: 0.1
+  torso_pitch: 0.15
+  arm_forward: 0.2
+  arm_lateral: 0.1
+  head_pitch: 0.10
+  arm_asymmetry: 0.2
+  toe_down: 0.5
+  head_relative: false
+timing:
+  prepare: 2.5
+  shift: 2.0
+  settle: 0.5
+  lift: 1.0
+  pose: 4.0
+  hold: 4.0
+balance:
+  com_offset: 0.03
+  drop: 0.035
+  initial_lift: 0.015
+  ankle_height: 0.06
+  margin: 0.015
+sampling:
+  hz: 200

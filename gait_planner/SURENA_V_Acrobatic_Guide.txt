@@ -1,0 +1,119 @@
+SURENA V — Acrobatic Motion Guide
+راهنمای تولید و اجرای حرکات آکروباتیک سورنا در Gazebo
+============================================================
+
+1. راه‌اندازی شبیه‌سازی (در ترمینال‌های جداگانه)
+------------------------------------------------------------
+
+Terminal 1 — Gazebo
+
+cd ~/surena_ws
+source devel/setup.bash
+roslaunch surenaV_gazebo surenaV_gazebo.launch
+
+Terminal 2 — RobotManager
+
+cd ~/surena_ws
+source devel/setup.bash
+rosrun robot_manager robot_manager_node
+
+نکته: RobotManager باید در حالت simulation = true باشد.
+
+Terminal 3 — Acrobatic Service
+
+cd ~/surena_ws
+source devel/setup.bash
+python3 src/surenaV_core/robot_manager/scripts/acrobatic_service.py
+
+Terminal 4 — Motion Execution
+
+cd ~/surena_wsa
+source devel/setup.bash
+
+دستورهای بخش 2 را در این ترمینال اجرا کنید.
+
+
+2. اجرای حرکات ذخیره‌شده (Replay)
+------------------------------------------------------------
+
+2.1. Lateral Leg Raise — حرکت جانبی
+
+rosservice call /acrobatic_motion "motion: 'lateral_leg_raise'
+support: 'right'"
+
+2.2. Forward Knee Raise — حرکت جلو
+
+rosservice call /acrobatic_motion "motion: 'forward_knee_raise'
+support: 'right'"
+
+2.3. Backward Leg Curl — حرکت عقب
+
+rosservice call /acrobatic_motion "motion: 'backward_leg_curl'
+support: 'right'"
+
+2.4. Continuous Sequence — اجرای ترکیبی پیوسته
+
+rosservice call /acrobatic_motion "motion: 'continuous_sequence'
+support: 'right'"
+
+ترتیب پیش‌فرض حرکت ترکیبی: جانبی، جلو، عقب.
+در اجرای ترکیبی، پای آزاد بین ژست‌ها روی زمین قرار نمی‌گیرد.
+برای پای تکیه‌گاه چپ، right را به left تغییر دهید؛ مسیر مربوط به
+پای چپ باید قبلاً تولید شده باشد.
+
+
+3. تولید یا به‌روزرسانی مسیرهای مستقل (Plan)
+------------------------------------------------------------
+
+تولید مسیر فقط هنگام تغییر پارامترها یا نیاز به مسیر جدید لازم است.
+قبل از تولید، پارامترهای حرکت را در فایل YAML مربوطه تنظیم کنید.
+هنگام تولید یا جایگزینی مسیر، هیچ حرکت آکروباتیکی در حال اجرا نباشد.
+
+cd ~/surena_ws
+source devel/setup.bash
+cd src/surenaV_core/gait_planner
+
+3.1. Lateral Leg Raise
+
+python3 scripts/acrobatic_planner.py plan \
+    --config config/acrobatic/lateral_leg_raise.yaml \
+    --replace
+
+3.2. Forward Knee Raise
+
+python3 scripts/acrobatic_planner.py plan \
+    --config config/acrobatic/forward_knee_raise.yaml \
+    --replace
+
+3.3. Backward Leg Curl
+
+python3 scripts/acrobatic_planner.py plan \
+    --config config/acrobatic/backward_leg_curl.yaml \
+    --replace
+
+پای تکیه‌گاه در YAML حرکت مستقل تعیین می‌شود.
+--replace مسیر ذخیره‌شده قبلی را پس از تولید موفق جایگزین می‌کند.
+
+
+4. تولید مسیر ترکیبی (Sequence)
+------------------------------------------------------------
+
+ابتدا هر سه مسیر مستقل را برای پای تکیه‌گاه موردنظر تولید کنید.
+مقدار com_offset در YAML هر سه حرکت باید یکسان باشد.
+
+cd ~/surena_wsa/src/surenaV_core/gait_planner
+
+python3 scripts/acrobatic_planner.py sequence \
+    --support right \
+    --transition 5 \
+    --clearance 0.07 \
+    --replace
+
+پارامترها:
+  --support     پای تکیه‌گاه (right یا left)
+  --transition  زمان انتقال بین دو ژست (ثانیه)
+  --clearance   پارامتر ارتفاع مچ در میانه انتقال (متر)
+  --replace     جایگزینی مسیر ترکیبی قبلی
+
+
+
