@@ -47,15 +47,18 @@ GaitManager::GaitManager(ros::NodeHandle *n)
     int temp_ratio[12] = {100, 100, 50, 80, 100, 100, 50, 80, 120, 120, 120, 120};
     // int temp_home_abs[12] = {122378, 141666, 134313, 8607, 132216, 130155, 144401, 146847, 125254, 63296, 130474, 145216};
     // int temp_home_abs[12] = {122378, 141090, 134441, 11167, 132216, 130155, 145297, 146399, 124358, 63552, 130474, 145216};
-    //int temp_home_abs[12] = {122378, 141090, 135273, 11167, 132216, 130155, 145297, 146399, 124614, 63552, 130474, 145216};
+    // int temp_home_abs[12] = {122378, 141090, 135273, 11167, 132216, 130155, 145297, 146399, 124614, 63552, 130474, 145216};
     // int temp_home_abs[12] = {123722, 141090, 135273, 11167, 136504, 131243, 146513, 146399, 124614, 63552, 129130, 141904};
     // int temp_home_abs[12] = {123722, 166000, 135273, 11167, 132676, 131435, 146513, 146399, 124614, 63552, 132714, 141488};
-    //int temp_home_abs[12] = {121674, 165602, 133545, 8543, 135032, 131243, 144913, 148255, 126278, 63168, 129706, 142032};
+    // int temp_home_abs[12] = {121674, 165602, 133545, 8543, 135032, 131243, 144913, 148255, 126278, 63168, 129706, 142032};
     // int temp_home_abs[12] = {121738, 165474, 133497, 8351, 135224, 130539, 144913, 148127, 126543, 63040, 128618, 143120};
-    //int temp_home_abs[12] = {121690, 164962, 133353, 8031, 133048, 130923, 143505, 144799, 126918, 61824, 130858, 140368}; //home Mr. Maleki
-    //int temp_home_abs[12] = {121930, 164962, 132713, 8031, 133048, 130923, 145121, 144799, 126854, 61824, 130858, 140368};
-    //int temp_home_abs[12] = {121930, 165026, 132777, 7839, 133752, 130731, 145105, 144863, 126918, 61824, 130986, 139536};
+    // int temp_home_abs[12] = {121690, 164962, 133353, 8031, 133048, 130923, 143505, 144799, 126918, 61824, 130858, 140368}; //home Mr. Maleki
+    // int temp_home_abs[12] = {121930, 164962, 132713, 8031, 133048, 130923, 145121, 144799, 126854, 61824, 130858, 140368};
+    // int temp_home_abs[12] = {121930, 165026, 132777, 7839, 133752, 130731, 145105, 144863, 126918, 61824, 130986, 139536};
     int temp_home_abs[12] = {121802, 164962, 133865, 7967, 132152, 131115, 143489, 145631, 126726, 61760, 131818, 140048}; //home Mr. Maleki2
+    // int temp_home_abs[12] = {122058, 165090, 134761, 7839, 133048, 130795, 145553, 145823, 124902, 61952, 130602, 139536};
+    // int temp_home_abs[12] = {122442, 164962, 134889, 8287, 127608, 130219, 145553, 145759, 124678, 61952, 135722, 140880};
+    // int temp_home_abs[12] = {122378, 165000, 134953, 8480, 127224, 130475, 145681, 145663, 124678, 62400, 136682, 140176};
 
 
     int temp_abs_high[12] = {108426, 119010, 89733, 136440, 71608, 102443, 119697, 82527, 168562, 160000, 191978, 111376};
@@ -327,10 +330,6 @@ bool GaitManager::emptyCommand()
     for (int i = 0; i < 12; i++)
         motorCommandArray_[i] = incData_[i];
 
-    motorCommandArray_[0] += 1;
-    sendGaitMotorCommands();
-    rate_.sleep();
-    motorCommandArray_[0] -= 1;
     sendGaitMotorCommands();
     publish_trigger_pub_.publish(std_msgs::Empty());
     rate_.sleep();
@@ -656,18 +655,13 @@ bool GaitManager::walk(gait_planner::Trajectory::Request &req,
     robot->generalTrajGen(dt, 2, init_com_pos, final_com_pos, init_com_orient, final_com_orient,
                           init_lankle_pos, final_lankle_pos, init_lankle_orient, final_lankle_orient,
                           init_rankle_pos, final_rankle_pos, init_rankle_orient, final_rankle_orient);
-    // general_traj.request.time = req.t_step;
-    // general_traj.request.init_com_pos = {0, 0, req.COM_height};
-    // general_traj.request.final_com_pos = {0, 0, req.COM_height};
-    // generalTrajectory_.call(general_traj);
 
-    // general_traj.request.init_rankle_pos = {0, -0.0975, 0.05};
-    // general_traj.request.final_rankle_pos = {0, -0.0975, 0.0};
-    // generalTrajectory_.call(general_traj);
-
-    // general_traj.request.init_rankle_pos = {0, -0.0975, 0.0};
-    // general_traj.request.final_rankle_pos = {0, -0.0975, 0.05};
-    // generalTrajectory_.call(general_traj);
+    // // push recovery
+    // t_step = req.t_step;
+    // init_com_pos[2] = COM_height;        
+    // robot->generalTrajGen(dt, t_step, init_com_pos, final_com_pos, init_com_orient, final_com_orient,
+    //                       init_lankle_pos, final_lankle_pos, init_lankle_orient, final_lankle_orient,
+    //                       init_rankle_pos, final_rankle_pos, init_rankle_orient, final_rankle_orient);
 
     robot->trajGen(req.step_count, req.t_step, req.alpha, req.t_double_support, req.COM_height, req.step_length,
                    req.step_width, dt, req.theta, req.ankle_height, req.step_height, 0, req.com_offset, req.is_config);
@@ -855,7 +849,7 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
 {
     double dt = 0.005;
     double step_width = 0.0;
-    double alpha = 0.44;
+    double alpha = 0.4;
     double t_double_support = 0.1;
     double t_step = 1.0;
     double step_length = 0.0;
@@ -907,8 +901,8 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
         switch (command)
         {
         case 119: // w: move forward with arm swing
-            step_count = 4;
-            step_length = 0.16;
+            step_count = 8;
+            step_length = 0.18;
             theta = 0.0;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
                            step_width, dt, theta, ankle_height, step_height, slope, offset, is_config);
@@ -923,7 +917,7 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             break;
 
         case 116: // t: move forward without arm swing
-            step_count = 4;
+            step_count = 6;
             step_length = 0.16;
             theta = 0.0;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
@@ -934,6 +928,17 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             isKeyboardTrajectoryEnabled = false;
             break;
 
+        case 98: // b: no walk, just testing controllers
+            step_count = 1;
+            t_step = 10;
+            t_double_support = 1;
+            step_length = 0.01;
+            ankle_height = 0.2;
+            robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
+                           step_width, dt, theta, ankle_height, step_height, slope, offset, is_config);
+
+            isKeyboardTrajectoryEnabled = false;
+            break;
 
         case 115: // s: move backward
             step_count = 2;
@@ -947,8 +952,8 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             break;
 
         case 97: // a: turn left
-            step_count = 4;
-            step_length = -0.15;
+            step_count = 6;
+            step_length = -0.16;
             theta = 0.12;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
                            step_width, dt, theta, ankle_height, step_height, slope, offset, is_config);
@@ -958,8 +963,8 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             break;
 
         case 100: // d: turn right
-            step_count = 4;
-            step_length = 0.15;
+            step_count = 6;
+            step_length = 0.16;
             theta = 0.12;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
                            step_width, dt, theta, ankle_height, step_height, slope, offset, is_config);
@@ -969,7 +974,7 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             break;
 
         case 102: // f: in place turn right
-            step_count = 4;  // 14 steps for 90 degrees rotation
+            step_count = 6;  // 14 steps for 90 degrees rotation
             step_length = 0.02;
             theta = 0.10;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 
@@ -978,7 +983,7 @@ void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
             break;
 
         case 103: // g: in place turn left
-            step_count = 4;  // 14 steps for 90 degrees rotation
+            step_count = 6;  // 14 steps for 90 degrees rotation
             step_length = -0.02;
             theta = 0.10;
             robot->trajGen(step_count, t_step, alpha, t_double_support, COM_height, step_length, 

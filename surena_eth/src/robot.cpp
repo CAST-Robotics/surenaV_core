@@ -298,6 +298,33 @@ void Robot::GetFingerPressures(int id)
 
         qDebug() << sensor_value;
     }
+
+    // qDebug()<<"Getting ADC Values...";
+    // for(int i=0; i<12; ++i)
+    // {
+    //     QByteArray data;
+    
+    //     // ID: 2 for getting adc values
+    //     data.append(2);
+    //     data.append(i%6);
+    //     data.append(0x01);
+    //     data.append(0x01);
+    //     data.append(0x01);
+    //     data.append(0x01);
+    //     data.append(0x01);
+    //     data.append(0x01);
+
+    //     Epos4.can.WriteMessage(0x281 + (i/6),14,data);
+    //     QByteArray reply = Epos4.can.ReadMessage(14);
+    //     QByteArray data_part = reply.mid(2, 2);
+
+    //     uint8_t msb = static_cast<uint8_t>(data_part[0]);
+    //     uint8_t lsb = static_cast<uint8_t>(data_part[1]);
+
+    //     uint16_t adc_value = (msb << 8) | lsb;
+
+    //     qDebug() << i << ": " << adc_value;
+    // }
     
 }
 //=================================================================================================

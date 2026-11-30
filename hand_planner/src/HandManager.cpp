@@ -21,7 +21,7 @@ HandManager::HandManager(ros::NodeHandle *n) :
     harmonicRatio[0] = 100;
     harmonicRatio[1] = 100;
     harmonicRatio[2] = 100;
-    harmonicRatio[3] = 400;
+    harmonicRatio[3] = 375;
     
     // Parameter vectors
     pitch_range = {-30, 30};
@@ -1126,8 +1126,8 @@ void HandManager::head_keyboard_callback(const std_msgs::Int32::ConstPtr& msg)
 
     static const double YAW_MIN_RAD   = -60.0 * M_PI / 180.0;
     static const double YAW_MAX_RAD   =  60.0 * M_PI / 180.0;
-    static const double PITCH_MIN_RAD = -28.0 * M_PI / 180.0;
-    static const double PITCH_MAX_RAD =  28.0 * M_PI / 180.0;
+    static const double PITCH_MIN_RAD = -30.0 * M_PI / 180.0;
+    static const double PITCH_MAX_RAD =  30.0 * M_PI / 180.0;
     static const double ROLL_MIN_RAD = -20.0 * M_PI / 180.0;
     static const double ROLL_MAX_RAD =  20.0 * M_PI / 180.0;
 
@@ -1291,7 +1291,7 @@ bool HandManager::move_hand_keyboard_handler(hand_planner::KeyboardJog::Request 
     else q << 10*M_PI/180.0, -10*M_PI/180.0, 0, -25*M_PI/180.0, 0, 0, 0;
     Eigen::Vector3d mid(0.15, -0.15, -0.30);
     Eigen::Vector3d goal(0.35, -0.10, -0.20);
-    Eigen::Matrix3d Rg = hand_func_R.rot(2, -100.0*M_PI/180.0, 3);
+    Eigen::Matrix3d Rg = hand_func_R.rot(2, -100.0*M_PI/180.0, 3) * hand_func_R.rot(1, 30.0*M_PI/180.0, 3);
 
     Eigen::VectorXd q_left(7);
     if (q_left_state_.size()==7){
@@ -1382,9 +1382,9 @@ bool HandManager::move_hand_general_handler(hand_planner::MoveHandGeneral::Reque
         Eigen::VectorXd q_left_send = q_left;
         q_left_send.head(4) = q_left_send.head(4) - q_left_baseline_.head(4);
         // head_follow_hand(RIGHT, q_send);
-        Eigen::Vector3d head_angles(h_roll, -h_pitch, -h_yaw);
+        Eigen::Vector3d head_angles(h_roll, h_pitch, h_yaw);
         sendHandMotorCommands(q_send, q_left_send, head_angles);
-        // sendHandMotorCommands(q_send, q_left_send, Vector3d(0,0,0));
+        sendHeadMotorCommands(head_angles);
         publish_trigger_pub_.publish(std_msgs::Empty());
     };
 
@@ -1943,15 +1943,17 @@ bool HandManager::arm_back_to_home_handler(hand_planner::arm_back_to_home::Reque
 
     // Move motor 3 (index 2) back to home first 
     {
-        double start_r = q_work_r(2);
-        double end_r   = q_target_r(2);
-        double start_l = q_work_l(2);
-        double end_l   = q_target_l(2);
+        Eigen::VectorXd start_r = q_work_r.head(5);
+        Eigen::VectorXd end_r   = q_target_r.head(5);
+        Eigen::VectorXd start_l = q_work_l.head(5);
+        Eigen::VectorXd end_l   = q_target_l.head(5);
 
-        for (int step = 0; step <= (M_segment-1); ++step) {
-            double a = (M_segment > 0) ? static_cast<double>(step)/(M_segment-1) : 1.0;
-            q_work_r(2) = start_r + (end_r - start_r)*a;
-            q_work_l(2) = start_l + (end_l - start_l)*a;
+        for (int step = 0; step <= M_segment; ++step) {
+            double a = (M_segment > 0) ? static_cast<double>(step)/M_segment : 1.0;
+            for (int j = 2; j < 4; ++j) {
+                q_work_r(j) = start_r(j) + (end_r(j) - start_r(j)) * a;
+                q_work_l(j) = start_l(j) + (end_l(j) - start_l(j)) * a;
+            }
             pub(q_work_r,q_work_l);
             ros::spinOnce();
             rate_.sleep();
@@ -1968,7 +1970,7 @@ bool HandManager::arm_back_to_home_handler(hand_planner::arm_back_to_home::Reque
         for (int step = 0; step <= M_segment; ++step) {
             double a = (M_segment > 0) ? static_cast<double>(step)/M_segment : 1.0;
             for (int j = 0; j < 5; ++j) {
-                if (j == 2) continue; // skip motor 2
+                if (j == 2 || j == 3) continue; // skip motor 2 & 3
                 q_work_r(j) = start_r(j) + (end_r(j) - start_r(j)) * a;
                 q_work_l(j) = start_l(j) + (end_l(j) - start_l(j)) * a;
             }

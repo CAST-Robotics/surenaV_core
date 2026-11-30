@@ -145,6 +145,7 @@ void Robot::spinOnline(double config[], double jnt_vel[], Vector3d torque_r, Vec
         else if (robot_cs == IDLE)
         {
             // runFootLenController(f_l, f_r, robot_cs);
+            // runZMPAdmitanceController();   //on for push recovery
         }
     }
 
@@ -153,6 +154,8 @@ void Robot::spinOnline(double config[], double jnt_vel[], Vector3d torque_r, Vec
         status = 1;
         cout << "Collision Detected in Ankles!" << endl;
     }
+
+    // cout << currentCommandedLeftAnklePos_[2] << ',' << currentCommandedRightAnklePos_[2] << ',' << f_l << ',' << f_r << endl;
 
     doIK(currentCommandedCoMPos_, currentCommandedCoMRot_, currentCommandedLeftAnklePos_, currentCommandedLeftAnkleRot_, currentCommandedRightAnklePos_, currentCommandedRightAnkleRot_);
     Vector3d Rrpy = currentCommandedRightAnkleRot_.eulerAngles(2, 1, 0);
@@ -247,12 +250,12 @@ void Robot::runEarlyContactController(int bump_r[], int bump_l[])
     Vector3d delta_l_foot(0, 0, 0);
 
     if (r_mean_bump < -20 && currentCommandedRightAnklePos_(2) < prevCommandedRightAnklePos_(2))
-        delta_r_foot = onlineWalk_->earlyContactController(bump_r, r_bump_d, 0.0042, 3, true);
+        delta_r_foot = onlineWalk_->earlyContactController(bump_r, r_bump_d, 0.0051, 3, true);
     else
         delta_r_foot = onlineWalk_->earlyContactController(bump_r, r_bump_d, 0.0, 3, true);
     
     if (l_mean_bump < -20 && currentCommandedLeftAnklePos_(2) < prevCommandedLeftAnklePos_(2))
-        delta_l_foot = onlineWalk_->earlyContactController(bump_l, l_bump_d, 0.0042, 3, false);
+        delta_l_foot = onlineWalk_->earlyContactController(bump_l, l_bump_d, 0.0051, 3, false);
     else
         delta_l_foot = onlineWalk_->earlyContactController(bump_l, l_bump_d, 0.0, 3, false);
 
