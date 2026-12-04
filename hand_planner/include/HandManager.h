@@ -57,6 +57,9 @@ public:
     const std::vector<double>& getHeadGazeboCommands() const;
     const std::vector<double>& getFingerMotorCommands() const;
 
+    void sendHandMotorCommands(const VectorXd& q_rad_right, const VectorXd& q_rad_left, const Vector3d& head_angles);
+    void sendHeadMotorCommands(const Vector3d& head_angles);
+
 private:
     ros::Subscriber camera_data_sub;
     ros::Subscriber joint_qc_sub;
@@ -167,8 +170,6 @@ private:
     void hand_keyboard_callback(const std_msgs::Int32::ConstPtr& msg);
     void head_keyboard_callback(const std_msgs::Int32::ConstPtr& msg);
     void hallSensorCallback(const std_msgs::Int32& msg);
-    void sendHandMotorCommands(const VectorXd& q_rad_right, const VectorXd& q_rad_left, const Vector3d& head_angles);
-    void sendHeadMotorCommands(const Vector3d& head_angles);
 
     MatrixXd scenario_target(HandType type, string scenario, int i, VectorXd ee_pos, string ee_ini_pos);
     VectorXd reach_target(S5_hand& hand_model, VectorXd& q_arm, MatrixXd& qref_arm, double& sum_arm, VectorXd& q_init_arm, MatrixXd targets, string scenario, int M);

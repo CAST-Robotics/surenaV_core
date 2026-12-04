@@ -3,8 +3,8 @@
 motion: backward_leg_curl
 support: right
 pose:
-  backward: 0.14
-  height: 0.1
+  backward: 0.16
+  height: 0.09
   torso_pitch: 0.15
   arm_forward: 0.2
   arm_lateral: 0.1

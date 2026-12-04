@@ -6,8 +6,8 @@
     "motion": "backward_leg_curl",
     "support": "right",
     "pose": {
-      "backward": 0.14,
-      "height": 0.1,
+      "backward": 0.16,
+      "height": 0.09,
       "torso_pitch": 0.15,
       "arm_forward": 0.2,
       "arm_lateral": 0.1,
@@ -39,12 +39,12 @@
     "samples": 4801,
     "duration_s": 24.0,
     "max_velocity_ratio": 0.9450874962472982,
-    "min_nominal_margin_m": 0.05499999999992826
+    "min_nominal_margin_m": 0.05499999999994025
   },
   "model_at_save": {
     "urdf_sha256": "451b0032a9d9c0a0418948aa5ede7b0f1b2328cc19d3496b67b86a3e2becd5fc",
     "sole_config_sha256": "83a0288890b595a5a303f6e965a107b608df0626a9bffbf604dd326396320b5d"
   },
-  "trajectory_sha256": "891550048f0bd9772f532f0a650d00273791519d5c6fd22a4ff23b68f33b6d9f",
+  "trajectory_sha256": "9e1418bb500790c5ce1cd724b774b93d2642b765f3bbe708e6c97b7f2771499f",
   "note": "Offline checks only. Simulation use; not certified dynamically. Adopted inputs are operator-labelled."
 }

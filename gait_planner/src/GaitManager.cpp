@@ -849,6 +849,7 @@ bool GaitManager::computeLowerLimbJointMotion(double jnt_command[], int iter)
             return false;
         }
     }
+    return true;
 }
 
 void GaitManager::keyboardHandler(const std_msgs::Int32 &msg)
