@@ -24,12 +24,12 @@ HandManager::HandManager(ros::NodeHandle *n) :
     harmonicRatio[3] = 375;
     
     // Parameter vectors
-    pitch_range = {-30, 30};
+    pitch_range = {-50, 50};
     roll_range = {-50, 50};
-    yaw_range = {-90, 90};
-    pitch_command_range = {180, 140};
-    roll_command_range = {100, 200};
-    yaw_command_range = {90, 210};
+    yaw_range = {-50, 50};
+    pitch_command_range = {240, 120};
+    roll_command_range = {100, 150};
+    yaw_command_range = {180, 120};
     wrist_command_range = {0, 180};
     wrist_yaw_range = {90, -90};
     wrist_right_range = {90, -90};
@@ -83,7 +83,6 @@ HandManager::HandManager(ros::NodeHandle *n) :
     move_hands_general_srv_ = n->advertiseService("move_hands_general_srv", &HandManager::move_hands_general_handler, this);
     arm_back_to_home_service_    = n->advertiseService("arm_back_to_home_srv", &HandManager::arm_back_to_home_handler, this);
     finger_control_service_      = n->advertiseService("finger_control_srv", &HandManager::fingerControlService, this);
-    finger_scenario_service_     = n->advertiseService("finger_scenario_srv", &HandManager::fingerScenarioService, this);
     arm_home_service_            = n->advertiseService("arm_home_service", &HandManager::arm_home_service_handler, this);
 }
 
@@ -504,7 +503,7 @@ void HandManager::sendHandMotorCommands(const VectorXd& q_rad_right, const Vecto
 
     // Wrist calculations for left hand (indices 26-28)
     q_motor_temp[26] = int(wrist_command_range[0] + (wrist_command_range[1] - wrist_command_range[0]) *
-                        (((-q_rad_left(4) * 180 / M_PI) - wrist_yaw_range[0]) / (wrist_yaw_range[1] - wrist_yaw_range[0])));
+                        (((q_rad_left(4) * 180 / M_PI) - wrist_yaw_range[0]) / (wrist_yaw_range[1] - wrist_yaw_range[0])));
     q_motor_temp[27] = int(wrist_command_range[0] + (wrist_command_range[1] - wrist_command_range[0]) *
                         (((hand_func_L.wrist_right_calc(-q_rad_left(5), -q_rad_left(6))) - (wrist_right_range[0])) / (wrist_right_range[1] - (wrist_right_range[0]))));
     q_motor_temp[28] = int(wrist_command_range[0] + (wrist_command_range[1] - wrist_command_range[0]) *
@@ -547,7 +546,7 @@ void HandManager::sendHandMotorCommands(const VectorXd& q_rad_right, const Vecto
     q_gazebo_temp[25] = q_rad_right(6);
 
     // Wrist joints for left hand
-    q_gazebo_temp[26] = -q_rad_left(4);
+    q_gazebo_temp[26] = q_rad_left(4);
     q_gazebo_temp[27] = q_rad_left(5);
     q_gazebo_temp[28] = q_rad_left(6);
 
@@ -839,6 +838,7 @@ bool HandManager::grip_online(hand_planner::gripOnline::Request &req, hand_plann
         VectorXd q_delta = current_q_ra - initial_q_ra;
         VectorXd q_rad_left = VectorXd::Zero(7);
         Vector3d head_angles(h_roll, h_pitch, h_yaw);
+        sendHeadMotorCommands(head_angles);
         sendHandMotorCommands(q_delta, q_rad_left, head_angles);
         publish_trigger_pub_.publish(std_msgs::Empty());
         rate_.sleep();
@@ -867,7 +867,7 @@ bool HandManager::head_track_handler(hand_planner::head_track::Request &req, han
             }
             // Head Yaw
             if (abs(target2camera(1)) > 0.03) {
-                h_yaw += Ky * atan2(target2camera(1), target2camera(0));
+                h_yaw -= Ky * atan2(target2camera(1), target2camera(0));
                 h_yaw = max(-60.0 * M_PI / 180, min(60.0 * M_PI / 180, h_yaw));
             }
         } else { // follow direction of arrival (voice) instead.
@@ -1110,7 +1110,7 @@ void HandManager::head_keyboard_callback(const std_msgs::Int32::ConstPtr& msg)
     h_pitch_target_set = 0.0;
     h_yaw_target_set = 0.0;
     h_roll_target_set = 0.0;
-    head_motion_segment_duration = 0.9; 
+    head_motion_segment_duration = 1.0; 
     is_head_moving_segment = false;
     interpolation_step_count = 0;
     total_interpolation_steps = 0; 
@@ -1121,15 +1121,15 @@ void HandManager::head_keyboard_callback(const std_msgs::Int32::ConstPtr& msg)
         return;
     }
 
-    const double HEAD_ANGLE_INCREMENT_DEGREES = 15.0;
+    const double HEAD_ANGLE_INCREMENT_DEGREES = 10.0;
     const double HEAD_ANGLE_INCREMENT_RAD = HEAD_ANGLE_INCREMENT_DEGREES * M_PI / 180.0; 
 
-    static const double YAW_MIN_RAD   = -60.0 * M_PI / 180.0;
-    static const double YAW_MAX_RAD   =  60.0 * M_PI / 180.0;
-    static const double PITCH_MIN_RAD = -30.0 * M_PI / 180.0;
-    static const double PITCH_MAX_RAD =  30.0 * M_PI / 180.0;
-    static const double ROLL_MIN_RAD = -20.0 * M_PI / 180.0;
-    static const double ROLL_MAX_RAD =  20.0 * M_PI / 180.0;
+    static const double YAW_MIN_RAD   = -50.0 * M_PI / 180.0;
+    static const double YAW_MAX_RAD   =  50.0 * M_PI / 180.0;
+    static const double PITCH_MIN_RAD = -50.0 * M_PI / 180.0;
+    static const double PITCH_MAX_RAD =  50.0 * M_PI / 180.0;
+    static const double ROLL_MIN_RAD = -50.0 * M_PI / 180.0;
+    static const double ROLL_MAX_RAD =  50.0 * M_PI / 180.0;
 
     auto clamp = [](double v, double lo, double hi){ return std::max(lo,std::min(hi,v)); };
 
@@ -1169,11 +1169,11 @@ void HandManager::head_keyboard_callback(const std_msgs::Int32::ConstPtr& msg)
             command_processed = true;
             break;
         case 117: // 'u' 
-            h_roll_target_set += HEAD_ANGLE_INCREMENT_RAD - 12;
+            h_roll_target_set += HEAD_ANGLE_INCREMENT_RAD;
             command_processed = true;
             break;
         case 111: // 'o' (
-            h_roll_target_set -= HEAD_ANGLE_INCREMENT_RAD - 12;
+            h_roll_target_set -= HEAD_ANGLE_INCREMENT_RAD;
             command_processed = true;
             break;
         default:
@@ -2011,7 +2011,7 @@ bool HandManager::arm_home_service_handler(std_srvs::Empty::Request &req, std_sr
 
     // Joint offsets for homing at desired angles in radians
     const double RIGHT_PITCH_OFFSET = 25.0 * M_PI / 180;
-    const double RIGHT_ROLL_OFFSET = 2.0 * M_PI / 180;
+    const double RIGHT_ROLL_OFFSET = 1.5 * M_PI / 180;
     const double RIGHT_YAW_OFFSET = 93.0 * M_PI / 180;
     const double RIGHT_ELBOW_OFFSET = 12.0 * M_PI / 180;
     const double LEFT_PITCH_OFFSET = 33.0 * M_PI / 180;
@@ -2252,42 +2252,26 @@ bool HandManager::fingerControlService(hand_planner::FingerControl::Request &req
     try {
         // Convert hand selection to enum (default to RIGHT_HAND if not specified)
         HandSelection hand = (req.hand_selection.empty()) ? HandSelection::RIGHT_HAND : finger_control_->stringToHandSelection(req.hand_selection);
-        std::vector<uint8_t> target_positions(req.target_positions.begin(), req.target_positions.end());
-        uint8_t control_data = req.control_data;
-
-        bool success = finger_control_->setDirectControl(target_positions, control_data, hand);
+        bool success;
+        
+        if (req.scenario_name.empty()) {
+            std::vector<uint8_t> target_positions(req.target_positions.begin(), req.target_positions.end());
+            success = finger_control_->setDirectControl(target_positions, hand);
+        } else {
+            success = finger_control_->executeScenario(req.scenario_name, hand);
+        }
 
         if (success) {
             res.success = true;
-            res.message = "Direct finger control parameters set successfully";
+            res.message = "finger control executed successfully";
         } else {
             res.success = false;
-            res.message = "Failed to set direct finger control parameters";
+            res.message = "Failed to control fingers";
         }
         
     } catch (const std::exception& e) {
         res.success = false;
-        res.message = "Exception in direct finger control: " + std::string(e.what());
-    }
-    return true;
-}
-
-bool HandManager::fingerScenarioService(hand_planner::FingerScenario::Request &req, hand_planner::FingerScenario::Response &res) {  
-    try {
-        // Convert hand selection to enum (default to RIGHT_HAND if not specified)
-        HandSelection hand = (req.hand_selection.empty()) ? HandSelection::RIGHT_HAND : finger_control_->stringToHandSelection(req.hand_selection);        
-        
-        if (finger_control_->executeScenario(req.scenario_name, hand)) {
-            res.success = true;
-            res.message = "Scenario executed successfully";
-        } else {
-            res.success = false;
-            res.message = "Failed to execute scenario";
-        }
-        
-    } catch (const std::exception& e) {
-        res.success = false;
-        res.message = "Exception in finger scenario: " + std::string(e.what());
+        res.message = "Exception in finger control: " + std::string(e.what());
     }
     return true;
 }

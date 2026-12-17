@@ -930,7 +930,7 @@
     <origin xyz="0 0.03075 -0.07083" rpy="0 0 1.57" />
     <parent link="l_forearm_roll" />
     <child link="l_forearm_link" />
-    <axis xyz="0 0 -1" />
+    <axis xyz="0 0 1" />
     <limit lower="-1.57" upper="1.57" effort="1000" velocity="0.5" />
     <dynamics damping="0.7" friction="0.3" />
   </joint>

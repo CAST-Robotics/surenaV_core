@@ -72,7 +72,6 @@ add_service_files(
   MoveHandGeneral.srv
   MoveHandsGeneral.srv
   FingerControl.srv
-  FingerScenario.srv
   arm_back_to_home.srv
 )
 

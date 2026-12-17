@@ -173,14 +173,6 @@ bool RobotManager::execute_step(const YAML::Node& step) {
         ros::ServiceClient client = nh_->serviceClient<hand_planner::FingerControl>(service_name);
         hand_planner::FingerControl srv;
         srv.request.target_positions = params["target_positions"].as<std::vector<int64_t>>();
-        srv.request.control_data = params["control_data"].as<int64_t>();
-        srv.request.hand_selection = params["hand_selection"].as<std::string>();
-        if (!client.call(srv)) { ROS_ERROR("Service call to %s failed.", service_name.c_str()); return false; }
-        return srv.response.success;
-
-    } else if (service_name == "/finger_scenario_srv") {
-        ros::ServiceClient client = nh_->serviceClient<hand_planner::FingerScenario>(service_name);
-        hand_planner::FingerScenario srv;
         srv.request.scenario_name = params["scenario_name"].as<std::string>();
         srv.request.hand_selection = params["hand_selection"].as<std::string>();
         if (!client.call(srv)) { ROS_ERROR("Service call to %s failed.", service_name.c_str()); return false; }
@@ -465,7 +457,7 @@ void RobotManager::publishCombinedMotorCommands() {
         // -------------------------
         // Finger motors
         // -------------------------
-        for (int i = 0; i < 8; ++i) {
+        for (int i = 0; i < 10; ++i) {
             combined_motor_command_msg_.data.push_back(finger_motor_commands[i]);
         }
         // -------------------------
@@ -518,7 +510,7 @@ void RobotManager::publishCombinedMotorCommands() {
         // -------------------------
         // Finger commands
         // -------------------------
-        for (int i = 0; i < 8; ++i) {
+        for (int i = 0; i < 10; ++i) {
             combined_gazebo_command_msg_.data.push_back(finger_motor_commands[i]);
         }
         // -------------------------

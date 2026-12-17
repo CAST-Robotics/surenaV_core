@@ -79,7 +79,6 @@ private:
     ros::ServiceServer move_hand_general_left_service_;
     ros::ServiceServer move_hands_general_srv_;
     ros::ServiceServer finger_control_service_;
-    ros::ServiceServer finger_scenario_service_;
     ros::ServiceServer arm_back_to_home_service_;
     ros::ServiceServer arm_home_service_;
     ros::Publisher publish_trigger_pub_;
@@ -191,7 +190,6 @@ private:
     
     // Finger control services
     bool fingerControlService(hand_planner::FingerControl::Request &req, hand_planner::FingerControl::Response &res);
-    bool fingerScenarioService(hand_planner::FingerScenario::Request &req, hand_planner::FingerScenario::Response &res);
     // Finger control access methods
     FingerControl* getFingerControl() { return finger_control_.get(); }
   

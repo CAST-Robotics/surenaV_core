@@ -585,79 +585,41 @@ inline QByteArray Epos::CreateServoHeadCommand(QList<int> motorPositions)
     return command;
 }
 //========================================================================
-inline QByteArray Epos::Createwrist_command_packet(QList<int> motorPositions, uint32_t id,int offset)
-{
-    QByteArray command;
-    // command.append(id & 0xff);
-    // command.append((id>>8)&0xff);
-    command.append(0x02);
-    command.append(0x83);
-
-    // ID: 6 for set servo position
-    command.append(6);
-
-    command.append(motorPositions[offset]);
-    command.append(motorPositions[offset+1]);
-    command.append(motorPositions[offset+2]);
-    command.append(motorPositions[offset+3]);
-    command.append(motorPositions[offset+4]);
-    command.append(motorPositions[offset+5]);
-
-    command.append(1);
-    return command;
-}
-//========================================================================
-inline QByteArray  Epos::Createpalm_command_packet(QList<int> motorPositions, uint32_t id, int cmd_id, bool right_hand)
-{
-    // Finger Motor Data Structure: 29 + (0-5: target positions, 6-7: controls)
-
-    QByteArray command;
-    if(right_hand) {
-        command.append(0x02);
-        command.append(0x81);
-    } else {
-        command.append(0x02);
-        command.append(0x82);
-    }
-
-    // ID: 10 for position data
-    // ID: 11 for pressure data
-    // ID: 12 for PID data
-    command.append(cmd_id);
-
-    command.append(motorPositions[0+29]);
-    command.append(motorPositions[1+29]); 
-    command.append(motorPositions[2+29]);
-    command.append(motorPositions[3+29]); 
-    command.append(motorPositions[4+29]); 
-    command.append(motorPositions[5+29]);
-
-    if(right_hand) {
-        command.append(motorPositions[6+29]);  // Right hand control
-    } else {
-        command.append(motorPositions[7+29]);  // Left hand control
-    }
-
-    return command;
-}
-//========================================================================
 inline QByteArray Epos::CreatePalmCommand(QList<int> motorPositions)
 {
     QByteArray command;
-    // QLOG_TRACE()<<motorPositions[6+29]<<" "<<motorPositions[7+29];
 
-    if (motorPositions[6+29] != 0) {
-        command = Createpalm_command_packet(motorPositions, 0x281, 10, true);  // right
-        return command;
+    if (palmCounter%2==0) {
+        // right 
+        command.append(0x02);
+        command.append(0x81);
+
+        command.append(motorPositions[29+4]);
+        command.append(motorPositions[29+1]); 
+        command.append(motorPositions[29+3]);
+        command.append(motorPositions[29+2]); 
+        command.append(motorPositions[29+0]); 
+        command.append(motorPositions[24]);
+        command.append(motorPositions[23]);
+        command.append(motorPositions[25]);
+    } 
+    else {
+        // left
+        command.append(0x02);
+        command.append(0x82);
+
+        command.append(motorPositions[29+6]);
+        command.append(motorPositions[29+9]); 
+        command.append(motorPositions[29+8]);
+        command.append(motorPositions[29+5]); 
+        command.append(motorPositions[29+7]); 
+        command.append(motorPositions[26]);
+        command.append(motorPositions[27]);
+        command.append(motorPositions[28]);
     }
-
-    if (motorPositions[7+29] != 0) {
-        command = Createpalm_command_packet(motorPositions, 0x282, 10, false); // left
-        return command;
-    }
-
-    command = Createwrist_command_packet(motorPositions, 0x283, 23);
-
+    
+    palmCounter++;
+    
     return command;
 }
 //========================================================================

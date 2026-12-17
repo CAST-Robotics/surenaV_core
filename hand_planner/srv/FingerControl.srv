@@ -1,6 +1,6 @@
 # Request
 int64[] target_positions
-int64 control_data
+string scenario_name
 string hand_selection  # "right", "left" (default="right")
 ---
 # Response
